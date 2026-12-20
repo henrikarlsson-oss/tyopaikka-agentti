@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Työpaikka-agentin asetukset</title>
+<meta name="claude:search" content="Asetussivu työpaikka-agentille. Valitse listoista alueet, roolit, poissuljettavat työt, työpaikan tyypit ja lähteet, niin sivu kirjoittaa valmiin config.yaml-tiedoston kopioitavaksi. Valintanapit eli chipit vasemmalla ja YAML-esikatselu oikealla. Mitään ei tallenneta.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#0e1116,#eef2f7);--mut:light-dark(#4a5260,#a6afbd);--line:light-dark(#dfe3ea,#262c36);--chip:light-dark(#f2f4f8,#181d25);--blue:#0a5cff;--amber:#ffb400;--code:light-dark(#0e1116,#05070a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800;margin:0 0 8px}
+h2{font-size:20px;font-weight:800;margin:0 0 4px}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:28px max(5vw,16px) 20px;border-bottom:6px solid var(--blue)}
+header p{color:var(--mut);max-width:70ch}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:32px;max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 120px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header>
+  <h1>Työpaikka-agentin asetukset</h1>
+  <p>Valitse listoista mitä haet. Sivu kirjoittaa valmiin <code>config.yaml</code>-tiedoston, jonka kopioit omaan repoosi. Mitään ei tallenneta: valinnat ovat vain tässä selainikkunassa.</p>
+</header>
+
+<div class="wrap">
+<main id="form">
+
+<style>
+section{padding:22px 0;border-bottom:1px solid var(--line)}
+section>p{color:var(--mut);font-size:15px;margin-bottom:12px}
+.grp{font-weight:600;font-size:14px;color:var(--mut);margin:14px 0 6px}
+details{border-top:1px solid var(--line)}
+details:first-child{border-top:0}
+summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;cursor:pointer;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font-weight:800;color:var(--blue);width:16px}
+details[open]>summary::before{content:"–"}
+summary span:first-child{flex:1}
+.cnt{font-size:14px;color:var(--blue);font-weight:600}
+details .chips{padding:2px 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:var(--chip);cursor:pointer;text-align:left}
+.chips button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.add{display:flex;gap:8px;margin-top:10px}
+.add input{flex:1;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.add button,.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0}
+.row output{font-weight:800;font-size:18px}
+input[type=range]{width:100%;accent-color:var(--blue);height:44px}
+select{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+textarea{width:100%;min-height:110px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.tog input{width:22px;height:22px;accent-color:var(--blue)}
+.cost{margin-top:8px;padding:10px 14px;background:var(--chip);border-left:4px solid var(--amber);font-size:15px}
+</style>
+
+<section>
+  <h2>Alueet</h2>
+  <p>Missä voisit käydä töissä?</p>
+  <div id="c-alueet"></div>
+  <div class="add"><input id="a-alueet" placeholder="Muu paikkakunta" aria-label="Lisää paikkakunta"><button data-add="alueet">Lisää</button></div>
+  <label class="tog"><input type="checkbox" id="etatyo" checked> Etätyö käy</label>
+</section>
+
+<section>
+  <h2>Roolit</h2>
+  <p>Millaisia tehtäviä haet? Avaa ala ja valitse niin monta roolia kuin haluat. Jos omaa roolia ei löydy, kirjoita se alle.</p>
+  <div id="c-roolit"></div>
+  <div class="add"><input id="a-roolit" placeholder="Oma roolinimi" aria-label="Lisää rooli"><button data-add="roolit">Lisää</button></div>
+</section>
+
+<section>
+  <h2>Ei kiinnosta</h2>
+  <p>Nämä jätetään tuloksista pois.</p>
+  <div id="c-ei_halua"></div>
+  <div class="add"><input id="a-ei_halua" placeholder="Muu poissulku" aria-label="Lisää poissulku"><button data-add="ei_halua">Lisää</button></div>
+</section>
+
+<section>
+  <h2>Työpaikan tyyppi</h2>
+  <div id="c-tyypit"></div>
+</section>
+
+<section>
+  <h2>Lähteet</h2>
+  <p>Agentti hakee näiltä sivustoilta Clauden verkkohaulla. Se ei kirjaudu minnekään. Rekrytointifirmojen omat ilmoitukset löytyvät usein vain niiden sivuilta.</p>
+  <div id="c-lahteet"></div>
+  <div class="add"><input id="a-lahteet" placeholder="Muu sivusto, esim. yritys.fi/ura" aria-label="Lisää lähde"><button data-add="lahteet">Lisää</button></div>
+</section>
+
+<section>
+  <h2>Jo haetut</h2>
+  <p>Yksi per rivi: yritys ja rooli. Näitä ei listata uudelleen.</p>
+  <textarea id="jo_haetut" placeholder="Yritys Oy, Markkinointikoordinaattori"></textarea>
+</section>
+
+<section>
+  <h2>Hakuasetukset</h2>
+  <div class="row"><label for="paivat">Ilmoitusten tuoreus, päivää</label><output id="o-paivat"></output></div>
+  <input type="range" id="paivat" min="1" max="30" value="7">
+  <div class="row"><label for="tulokset">Enintään riviä Exceliin</label><output id="o-tulokset"></output></div>
+  <input type="range" id="tulokset" min="5" max="50" step="5" value="25">
+  <div class="row"><label for="minp">Pienimmät hyväksyttävät pisteet (1–10)</label><output id="o-minp"></output></div>
+  <input type="range" id="minp" min="1" max="9" value="5">
+  <div class="row"><label for="haut">Verkkohakuja per ajo</label><output id="o-haut"></output></div>
+  <input type="range" id="haut" min="3" max="20" value="12">
+  <div class="row"><label for="malli">Malli</label>
+    <select id="malli">
+      <option value="claude-sonnet-5-5">Sonnet (suositus)</option>
+      <option value="claude-haiku-5-5">Haiku (halvin)</option>
+      <option value="claude-opus-5-5">Opus (tarkin, kallein)</option>
+    </select></div>
+  <p class="cost" id="cost"></p>
+</section>
+
+<section>
+  <h2>Muokkaa vanhoja asetuksia</h2>
+  <p>Liitä nykyinen config.yaml tähän, niin valinnat palautuvat.</p>
+  <textarea id="tuo" placeholder="alueet:&#10;  - &quot;Helsinki&quot;"></textarea>
+  <div class="add"><button class="btn" id="tuoBtn">Palauta valinnat</button></div>
+</section>
+</main>
+
+<style>
+aside{position:sticky;top:16px;align-self:start}
+aside pre{background:var(--code);color:#e8edf5;padding:16px;border-radius:12px;font:13px/1.5 ui-monospace,Menlo,monospace;max-height:60vh;overflow:auto;margin:12px 0}
+aside ol{padding-left:20px;color:var(--mut);font-size:15px}
+.copy{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;font-size:17px;cursor:pointer}
+.sum{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;color:var(--mut)}
+.sum b{color:var(--ink);font-size:22px;display:block}
+@media(max-width:900px){aside{position:static}}
+</style>
+<aside>
+  <h2>config.yaml</h2>
+  <div class="sum"><span><b id="n-alueet">0</b>aluetta</span><span><b id="n-roolit">0</b>roolia</span><span><b id="n-lahteet">0</b>lähdettä</span></div>
+  <pre id="yaml"></pre>
+  <button class="copy" id="copy">Kopioi config.yaml</button>
+  <p id="msg" role="status" style="min-height:24px;margin-top:6px"></p>
+  <ol>
+    <li>Kopioi teksti.</li>
+    <li>Avaa omassa repossasi <code>config.yaml</code> ja valitse kynä-ikoni.</li>
+    <li>Korvaa koko sisältö ja valitse <b>Commit changes</b>.</li>
+  </ol>
+</aside>
+</div>
+
+<script>
+{
+const O={
+ alueet:{
+  "Pääkaupunkiseutu ja Uusimaa":["Helsinki","Espoo","Vantaa","Kauniainen","Kirkkonummi","Kerava","Järvenpää","Tuusula","Sipoo","Nurmijärvi","Porvoo","Lohja","Hyvinkää","Mäntsälä","Vihti","Raasepori"],
+  "Suuret kaupungit":["Tampere","Turku","Oulu","Jyväskylä","Lahti","Kuopio","Pori","Joensuu","Lappeenranta","Hämeenlinna","Vaasa","Seinäjoki","Rovaniemi"],
+  "Muut kaupungit":["Kotka","Kouvola","Mikkeli","Savonlinna","Kajaani","Kokkola","Rauma","Salo","Riihimäki","Raisio","Kaarina","Nokia","Ylöjärvi","Kangasala","Lempäälä","Imatra","Varkaus","Iisalmi","Pietarsaari","Kemi","Tornio","Uusikaupunki","Forssa","Valkeakoski","Maarianhamina"],
+  "Laajemmin":["koko Suomi","ulkomaat","Ruotsi","Viro","EU-alue"]},
+ roolit:{
+  "Markkinointi":["digimarkkinoija","digital marketing specialist","markkinointikoordinaattori","markkinointivastaava","markkinointipäällikkö","sisältömarkkinoija","SEO-asiantuntija","Google Ads -asiantuntija","paid social -asiantuntija","somemarkkinoija","CRM- ja markkinoinnin automaation asiantuntija","markkinointianalyytikko","verkkokauppa-asiantuntija","brändipäällikkö","tuotemarkkinoija","growth marketer","martech / marketing operations"],
+  "Viestintä ja media":["viestinnän asiantuntija","viestintäkoordinaattori","viestintäpäällikkö","tiedottaja","copywriter","sisällöntuottaja","toimittaja","uutistoimittaja","kääntäjä","tulkki","oikolukija","podcast- ja äänituottaja"],
+  "Luova ala":["graafinen suunnittelija","art director","visuaalinen suunnittelija","videotuottaja","videoeditoija","valokuvaaja","motion designer","UX/UI-suunnittelija","palvelumuotoilija","teollinen muotoilija","sisustussuunnittelija","3D-suunnittelija","pelisuunnittelija","animaattori"],
+  "IT ja ohjelmistot":["ohjelmistokehittäjä","front-end-kehittäjä","back-end-kehittäjä","full stack -kehittäjä","mobiilikehittäjä","WordPress-kehittäjä","DevOps-insinööri","pilviarkkitehti","järjestelmäasiantuntija","IT-tuki","verkkoasiantuntija","tietoturva-asiantuntija","testaaja / QA","product owner","scrum master","IT-projektipäällikkö","ERP-konsultti"],
+  "Data ja tekoäly":["data-analyytikko","BI-asiantuntija","data engineer","data scientist","koneoppimisinsinööri","tekoälyasiantuntija","tilastotieteilijä"],
+  "Myynti ja asiakkuudet":["myyntiedustaja","myyntineuvottelija","myyntipäällikkö","account manager","key account manager","asiakkuuspäällikkö","customer success manager","inside sales","B2B-myyjä","kenttämyyjä","myyntikoordinaattori"],
+  "Asiakaspalvelu":["asiakaspalvelija","asiakaspalveluneuvoja","asiakaspalvelupäällikkö","vastaanottovirkailija","tekninen asiakastuki","chat-asiakaspalvelija"],
+  "Talous ja hallinto":["kirjanpitäjä","palkanlaskija","reskontranhoitaja","controller","talousassistentti","talouspäällikkö","tilintarkastaja","pankkineuvoja","sijoitusasiantuntija","vakuutusneuvoja","hallinnon asiantuntija","toimistosihteeri","assistentti","johdon assistentti","hankinta-asiantuntija","ostaja"],
+  "HR ja rekrytointi":["HR-asiantuntija","HR-koordinaattori","HR-päällikkö","rekrytoija","rekrytointikonsultti","henkilöstöasiantuntija","koulutussuunnittelija"],
+  "Johto ja projektit":["projektikoordinaattori","projektipäällikkö","tuotepäällikkö","liiketoiminnan kehittäjä","kehityspäällikkö","toimitusjohtaja","yksikön johtaja","tiiminvetäjä","konsultti","strategia-asiantuntija","tapahtumakoordinaattori","tapahtumatuottaja"],
+  "Juridiikka":["lakimies","juristi","asianajaja","lakiassistentti","compliance-asiantuntija","tietosuojavastaava"],
+  "Terveys ja hoiva":["sairaanhoitaja","terveydenhoitaja","lähihoitaja","perushoitaja","kätilö","ensihoitaja","lääkäri","hammaslääkäri","suuhygienisti","hammashoitaja","fysioterapeutti","toimintaterapeutti","puheterapeutti","psykologi","farmaseutti","proviisori","bioanalyytikko","röntgenhoitaja","optikko","hoiva-avustaja","kotihoitaja"],
+  "Sosiaaliala":["sosiaalityöntekijä","sosiaaliohjaaja","nuoriso-ohjaaja","perhetyöntekijä","henkilökohtainen avustaja","ohjaaja","palveluohjaaja","kuntoutusohjaaja"],
+  "Kasvatus ja opetus":["varhaiskasvatuksen opettaja","lastenhoitaja","varhaiskasvatuksen sosionomi","luokanopettaja","aineenopettaja","erityisopettaja","opinto-ohjaaja","koulunkäynninohjaaja","ammatillinen opettaja","lehtori","kouluttaja","rehtori"],
+  "Tekniikka ja insinöörityö":["insinööri","koneinsinööri","sähköinsinööri","automaatioinsinööri","rakennesuunnittelija","LVI-suunnittelija","sähkösuunnittelija","prosessi-insinööri","laatuinsinööri","tuotekehitysinsinööri","huoltoinsinööri","tekninen piirtäjä"],
+  "Rakentaminen ja kiinteistöt":["työnjohtaja","vastaava työnjohtaja","rakennusmestari","kirvesmies","rakennustyöntekijä","sähköasentaja","putkiasentaja","maalari","laatoittaja","kiinteistöhuoltaja","isännöitsijä","kiinteistönvälittäjä","arkkitehti","maanmittari"],
+  "Teollisuus ja tuotanto":["tuotantotyöntekijä","koneistaja","hitsaaja","asentaja","kunnossapitoasentaja","prosessinhoitaja","laaduntarkastaja","tuotantopäällikkö","tuotannonsuunnittelija","CNC-operaattori","elintarviketyöntekijä"],
+  "Logistiikka ja kuljetus":["varastotyöntekijä","trukinkuljettaja","keräilijä","logistiikkasuunnittelija","logistiikkapäällikkö","kuljettaja","rekkakuljettaja","bussinkuljettaja","lähetti","huolintasihteeri","toimitusketjun asiantuntija","ajojärjestelijä"],
+  "Kauppa":["myyjä","kassamyyjä","myymäläpäällikkö","osastovastaava","visual merchandiser","tuotevastaava","valikoimapäällikkö","verkkokaupan asiakaspalvelija"],
+  "Ravintola ja matkailu":["kokki","keittiöpäällikkö","tarjoilija","baarimikko","ravintolapäällikkö","vuoropäällikkö","barista","kahvilatyöntekijä","hotellivirkailija","matkailuneuvoja","matkaopas","laivahenkilökunta","lentoemäntä / stuertti"],
+  "Puhtaus- ja turvallisuuspalvelut":["siivooja","laitoshuoltaja","toimitilahuoltaja","vartija","järjestyksenvalvoja","turvallisuuspäällikkö"],
+  "Tutkimus ja tiede":["tutkija","väitöskirjatutkija","tutkimusavustaja","laboratoriohoitaja","laborantti","kemisti","biologi","tutkimuspäällikkö"],
+  "Kulttuuri ja taide":["kulttuurituottaja","museoamanuenssi","kirjastovirkailija","informaatikko","muusikko","näyttelijä","taiteilija","teatterityöntekijä","äänisuunnittelija","valosuunnittelija"],
+  "Maa- ja metsätalous, ympäristö":["maatalouslomittaja","maatilatyöntekijä","puutarhuri","viheralueiden hoitaja","metsuri","metsäasiantuntija","ympäristöasiantuntija","vastuullisuusasiantuntija","energia-asiantuntija"],
+  "Julkinen hallinto ja turvallisuus":["virkamies","suunnittelija","erityisasiantuntija","tarkastaja","poliisi","palomies","sotilas","rajavartija","vanginvartija","hätäkeskuspäivystäjä"],
+  "Liikunta ja hyvinvointi":["personal trainer","liikunnanohjaaja","valmentaja","hieroja","kosmetologi","parturi-kampaaja","kynsiteknikko"]},
+ ei_halua:["somepainotteiset roolit","johtotason roolit, joissa vaaditaan esihenkilökokemusta","esihenkilötehtävät","myyntityö","puhelinmyynti","provisiopalkkaiset työt","harjoittelut","osa-aikaiset työt","määräaikaiset työt","keikkatyö","vuokratyö henkilöstöpalvelun kautta","vuorotyö","yötyö","viikonlopputyö","paljon matkustusta","paikat ilman etätyömahdollisuutta","täysin etätyönä tehtävät","fyysisesti raskas työ","ajokorttia vaativat työt","ruotsin kieltä vaativat työt","sujuvaa suomea vaativat työt","englanninkieliset työt","yrittäjyyspohjaiset (Y-tunnus vaaditaan)"],
+ tyypit:["in-house","digitoimisto","mainostoimisto","konsultointi","startup","pk-yritys","perheyritys","pörssiyhtiö tai suuryritys","kansainvälinen yritys","julkinen sektori","kunta tai hyvinvointialue","valtio","yliopisto tai korkeakoulu","järjestöt ja säätiöt","seurakunta","henkilöstöpalvelu / vuokratyö","freelance / toimeksianto"],
+ lahteet:{
+  "Työpaikkasivustot":["duunitori.fi","tyomarkkinatori.fi","oikotie.fi/tyopaikat","jobly.fi","monster.fi","fi.indeed.com","careerjet.fi","linkedin.com/jobs (hakutulokset)","yritysten omat urasivut"],
+  "Alakohtaiset":["vierityspalkki.fi/tyopaikat (luovat alat)","thehub.io (startupit)","grafia.fi (graafinen ala)","aarresaari.net (korkeakoulutetut)","tekniikanakateemiset.fi (TEK)","seure.fi (Helsingin kaupungin sijaistyöt)","mehilainen.fi/ura","terveystalo.com/ura","pihlajalinna.fi/ura","s-ryhma.fi/tyopaikat","kesko.fi/ura","posti.fi/ura"],
+  "Rekrytointi- ja henkilöstöpalvelut":["adecco.fi","manpower.fi","experis.fi","eilakaisla.fi","barona.fi","academicwork.fi","randstad.fi","staffpoint.fi","opteam.fi","eezy.fi","smilee.fi","workpilots.fi","hays.fi","mpower.fi","headpower.fi","mercuriurval.com"],
+  "Julkinen sektori":["kuntarekry.fi","valtiolle.fi","hyvinvointialueiden urasivut","yliopistojen urasivut"]}
+};
+// Valmiiksi valittu esimerkki, jotta sivu avautuu käyttövalmiina
+let S={alueet:["Helsinki","Espoo","Vantaa"],roolit:[],ei_halua:[],tyypit:[],
+ lahteet:["duunitori.fi","tyomarkkinatori.fi","oikotie.fi/tyopaikat","jobly.fi","monster.fi","yritysten omat urasivut","adecco.fi","manpower.fi","eilakaisla.fi"],extra:{alueet:[],roolit:[],ei_halua:[],lahteet:[]}};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chip=(k,v)=>`<button type="button" data-k="${k}" data-v="${esc(v)}" aria-pressed="${S[k].includes(v)}">${esc(v)}</button>`;
+const OPEN=new Set();
+const G=k=>!Array.isArray(O[k]);
+const all=k=>{const base=G(k)?Object.values(O[k]).flat():O[k];return [...base,...(S.extra[k]||[]).filter(x=>!base.includes(x))]};
+function draw(){
+ for(const k of ["alueet","ei_halua","tyypit","lahteet","roolit"]){
+  if(!G(k)){$("c-"+k).innerHTML=`<div class="chips">${all(k).map(v=>chip(k,v)).join("")}</div>`;continue}
+  const flat=Object.values(O[k]).flat(),ex=S.extra[k].filter(x=>!flat.includes(x));
+  const many=Object.keys(O[k]).length>4;
+  $("c-"+k).innerHTML=Object.entries(O[k]).map(([g,l])=>{const n=l.filter(v=>S[k].includes(v)).length,id=k+"|"+g,op=!many||OPEN.has(id)||n?" open":"";
+    return `<details data-g="${esc(id)}"${op}><summary><span>${esc(g)}</span><span class="cnt">${n?n+" valittu":""}</span></summary><div class="chips">${l.map(v=>chip(k,v)).join("")}</div></details>`}).join("")
+   +(ex.length?`<details open><summary><span>Omat</span></summary><div class="chips">${ex.map(v=>chip(k,v)).join("")}</div></details>`:"");
+ }
+ out();
+}
+const q=s=>JSON.stringify(s);
+function out(){
+ const L=(k,arr)=>arr.length?`${k}:\n${arr.map(x=>"  - "+q(x)).join("\n")}\n`:`${k}: []\n`;
+ const haetut=$("jo_haetut").value.split("\n").map(s=>s.trim()).filter(Boolean);
+ const y="# Työpaikka-agentin asetukset (tehty asetussivulla)\n"+L("alueet",S.alueet)+`etatyo_kay: ${$("etatyo").checked}\nkaupunki: ${q(S.alueet[0]||"Helsinki")}\n\n`
+  +L("roolit",S.roolit)+"\n"+L("ei_halua",S.ei_halua)+"\n"+L("tyypit",S.tyypit)+"\n"+L("jo_haetut",haetut)+"\n"+L("lahteet",S.lahteet)
+  +`\njulkaistu_paivia: ${$("paivat").value}\nmax_tuloksia: ${$("tulokset").value}\nmin_pisteet: ${$("minp").value}\nmax_hakuja: ${$("haut").value}\nmalli: ${$("malli").value}\nestetyt_sivustot: []\n`;
+ $("yaml").textContent=y;
+ for(const k of ["paivat","tulokset","minp","haut"]) $("o-"+k).textContent=$(k).value;
+ for(const k of ["alueet","roolit","lahteet"]) $("n-"+k).textContent=S[k].length;
+ const h=+$("haut").value;
+ $("cost").textContent=`Verkkohaut maksavat 10 dollaria tuhannelta haulta. ${h} hakua joka arkipäivä on noin ${(h*21*0.01).toFixed(2).replace(".",",")} dollaria kuukaudessa, ja lisäksi tulee mallin käytön hinta.`;
+ try{window.claude?.hot?.snapshot(()=>({S,f:{etatyo:$("etatyo").checked,jo_haetut:$("jo_haetut").value,paivat:$("paivat").value,tulokset:$("tulokset").value,minp:$("minp").value,haut:$("haut").value,malli:$("malli").value}}))}catch(e){}
+}
+document.addEventListener("toggle",e=>{const d=e.target;if(d.dataset&&d.dataset.g){d.open?OPEN.add(d.dataset.g):OPEN.delete(d.dataset.g)}},true);
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button[data-k]");
+ if(b){const k=b.dataset.k,v=b.dataset.v;S[k]=S[k].includes(v)?S[k].filter(x=>x!==v):[...S[k],v];b.setAttribute("aria-pressed",S[k].includes(v));
+  const d=b.closest("details");if(d){const c=d.querySelector(".cnt");if(c){const n=[...d.querySelectorAll("button[data-k]")].filter(x=>x.getAttribute("aria-pressed")==="true").length;c.textContent=n?n+" valittu":""}}
+  out();return}
+ const a=e.target.closest("button[data-add]");
+ if(a){const k=a.dataset.add,inp=$("a-"+k),v=inp.value.trim();if(!v)return;if(!all(k).includes(v))S.extra[k].push(v);if(!S[k].includes(v))S[k].push(v);inp.value="";draw();}
+});
+for(const k of ["a-alueet","a-roolit","a-ei_halua","a-lahteet"]) $(k).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.target.nextElementSibling.click()}});
+for(const k of ["etatyo","jo_haetut","paivat","tulokset","minp","haut","malli"]) $(k).addEventListener("input",out);
+$("copy").addEventListener("click",async()=>{
+ try{await navigator.clipboard.writeText($("yaml").textContent);$("msg").textContent="Kopioitu. Liitä se repon config.yaml-tiedostoon."}
+ catch(e){const r=document.createRange();r.selectNodeContents($("yaml"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("msg").textContent="Teksti on valittuna: kopioi se näppäimillä Cmd+C tai Ctrl+C."}
+});
+// Yksinkertainen lukija tämän sivun tekemälle YAML-muodolle
+$("tuoBtn").addEventListener("click",()=>{
+ const lines=$("tuo").value.split("\n");let key=null;const lists={},sc={};
+ for(const raw of lines){const l=raw.replace(/\s+#.*$/,"");if(!l.trim()||l.trim().startsWith("#"))continue;
+  const m=l.match(/^([a-z_]+):\s*(.*)$/);
+  if(m){key=m[1];const v=m[2].trim();if(v===""){lists[key]=[]}else if(v==="[]"){lists[key]=[];key=null}else{sc[key]=v.replace(/^"(.*)"$/,"$1");key=null}continue}
+  const it=l.match(/^\s*-\s*(.+)$/);if(it&&key){let v=it[1].trim();try{v=JSON.parse(v)}catch(e){v=v.replace(/^'(.*)'$/,"$1")}lists[key].push(String(v))}}
+ if(!Object.keys(lists).length&&!Object.keys(sc).length){$("msg").textContent="Tekstistä ei löytynyt asetuksia.";return}
+ for(const k of ["alueet","roolit","ei_halua","tyypit","lahteet"]) if(lists[k]){S[k]=lists[k];S.extra[k]=S.extra[k]||[];for(const v of lists[k]) if(!all(k).includes(v))S.extra[k].push(v)}
+ if(lists.jo_haetut)$("jo_haetut").value=lists.jo_haetut.join("\n");
+ if(sc.etatyo_kay)$("etatyo").checked=sc.etatyo_kay==="true";
+ const set=(id,k)=>{if(sc[k])$(id).value=sc[k]};set("paivat","julkaistu_paivia");set("tulokset","max_tuloksia");set("minp","min_pisteet");set("haut","max_hakuja");set("malli","malli");
+ draw();$("msg").textContent="Valinnat palautettu.";
+});
+const start=d=>{if(d&&d.S){S=d.S;const f=d.f||{};$("etatyo").checked=f.etatyo!==false;for(const k of ["jo_haetut","paivat","tulokset","minp","haut","malli"]) if(f[k]!=null)$(k).value=f[k]}draw()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

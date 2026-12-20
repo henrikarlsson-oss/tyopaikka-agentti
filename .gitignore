@@ -1,0 +1,8 @@
+# Henkilötiedot eivät kuulu repoon
+*.pdf
+*.docx
+cv*.txt
+*_cv.txt
+.env
+*.xlsx
+__pycache__/

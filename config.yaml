@@ -1,0 +1,52 @@
+# Työpaikka-agentin asetukset. Muokkaa nämä omiksesi.
+# CV:tä EI laiteta tähän tiedostoon (ks. README: CV_TEXT-salaisuus).
+
+# Missä haluat töihin?
+alueet:
+  - Helsinki
+  - Espoo
+  - Vantaa
+etatyo_kay: true
+kaupunki: Helsinki          # hakujen paikannus
+
+# Millaisia rooleja haet? (vapaasti suomeksi tai englanniksi)
+roolit:
+  - digimarkkinoija
+  - digital marketing specialist
+  - markkinointikoordinaattori
+
+# Mitä et halua? Nämä jätetään pois.
+ei_halua:
+  - myyntityö
+  - harjoittelut
+
+# In-house, toimisto vai molemmat?
+tyypit:
+  - in-house
+  - digitoimisto
+
+# Paikat, joihin olet jo hakenut (yritys + rooli), jotta niitä ei listata uudelleen.
+jo_haetut: []
+
+# Mistä haetaan. Agentti käyttää Clauden verkkohakua, ei kirjaudu minnekään eikä
+# kaavi sivuja, jotka sen kieltävät.
+lahteet:
+  - duunitori.fi
+  - tyomarkkinatori.fi
+  - oikotie.fi/tyopaikat
+  - jobly.fi
+  - vierityspalkki.fi/tyopaikat
+  - yritysten omat urasivut
+  - adecco.fi
+  - manpower.fi
+  - eilakaisla.fi
+
+# Hakuasetukset
+julkaistu_paivia: 7     # ensisijaisesti näin tuoreet ilmoitukset
+max_tuloksia: 25        # montako riviä Exceliin enintään
+min_pisteet: 5          # heikommat osumat jätetään pois
+max_hakuja: 12          # verkkohakujen enimmäismäärä per ajo (vaikuttaa hintaan)
+malli: claude-sonnet-5-5
+
+# Sivustot, joita ei käytetä lähteinä (valinnainen)
+estetyt_sivustot: []

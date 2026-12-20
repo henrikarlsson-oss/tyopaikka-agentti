@@ -1,0 +1,4 @@
+anthropic>=0.60
+openpyxl>=3.1
+pypdf>=4.0
+PyYAML>=6.0
