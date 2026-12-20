@@ -1,0 +1,32 @@
+name: Työpaikka-agentti
+
+on:
+  schedule:
+    # Arkiaamuisin klo 5 UTC = klo 7 Suomen talviaikaa, klo 8 kesäaikaa.
+    - cron: "0 5 * * 1-5"
+  workflow_dispatch: {}   # "Run workflow" -nappi käsiajoon
+
+permissions:
+  contents: read          # agentti ei kirjoita repoon mitään
+
+jobs:
+  hae:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Asenna riippuvuudet
+        run: pip install -r requirements.txt
+      - name: Hae työpaikat ja lähetä sähköposti
+        run: python agentti.py --config config.yaml
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CV_TEXT: ${{ secrets.CV_TEXT }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
